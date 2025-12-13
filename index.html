@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Lucky Draw</title>
+<title>Vacation Room Lucky Draw</title>
 <style>
     body {
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -19,7 +19,7 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 15px;
+        gap: 10px;
         margin-bottom: 30px;
         padding: 20px;
         background: white;
@@ -33,14 +33,15 @@
         padding: 8px 15px;
         border-radius: 20px;
         font-weight: bold;
+        font-size: 0.9rem;
     }
 
     /* Room Cards at Bottom */
     .rooms-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
         gap: 20px;
-        max-width: 1000px;
+        max-width: 1100px;
         margin: 0 auto;
     }
 
@@ -60,17 +61,20 @@
 
     .room-card img {
         width: 100%;
-        max-width: 180px; /* Smaller images */
+        max-width: 150px; /* Smaller images per request */
         height: auto;
         border-radius: 8px;
     }
 
     .assignment-slot {
-        font-size: 1.2rem;
+        font-size: 1.1rem;
         font-weight: bold;
         color: #dc3545;
-        height: 30px;
+        min-height: 40px;
         margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     /* Buttons */
@@ -79,17 +83,15 @@
     }
 
     button {
-        padding: 15px 30px;
-        font-size: 18px;
+        padding: 12px 25px;
+        font-size: 16px;
         font-weight: bold;
-        margin: 10px;
+        margin: 5px;
         border: none;
         border-radius: 50px;
         cursor: pointer;
-        transition: transform 0.2s;
+        transition: background 0.2s;
     }
-
-    button:active { transform: scale(0.95); }
 
     #startBtn { background: #28a745; color: white; }
     #nextBtn { background: #17a2b8; color: white; display: none; }
@@ -98,27 +100,46 @@
     /* Results Table Page */
     #resultsPage {
         display: none;
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
+        max-width: 800px;
+        margin: 0 auto;
         background: white;
-        z-index: 100;
-        padding-top: 50px;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
     }
 
     table {
         margin: 20px auto;
         border-collapse: collapse;
-        width: 80%;
-        max-width: 600px;
+        width: 100%;
     }
 
     th, td {
-        padding: 15px;
-        border: 1px solid #ddd;
+        padding: 12px;
+        border-bottom: 1px solid #eee;
         text-align: left;
     }
 
-    th { background-color: #f8f9fa; }
+    .table-img {
+        width: 60px;
+        border-radius: 5px;
+    }
+
+    /* Email Section */
+    .email-box {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    input[type="email"] {
+        padding: 12px;
+        width: 250px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        margin-right: 10px;
+    }
 
     canvas {
         position: fixed;
@@ -136,7 +157,7 @@
         <div class="family-tag">JAIN Family</div>
         <div class="family-tag">Bansal Family</div>
         <div class="family-tag">Sahni Family</div>
-        <div class="family-tag">Khandelwal Urf Rawaw Family</div>
+        <div class="family-tag">Khandelwal urf Rawat Family</div>
         <div class="family-tag">Tahariyal Family</div>
         <div class="family-tag">Varma urf Verma Family</div>
     </div>
@@ -148,34 +169,34 @@
     </div>
 
     <div class="rooms-grid" id="roomsGrid">
-        <div class="room-card" data-room="Bedroom 1">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom1.avif?text=Beedroom+1">
-            <p>Room 1</p>
+        <div class="room-card" data-room="Master Suite" data-img="https://via.placeholder.com/150x100?text=Master+Suite">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom1.avif?text=Room+1">
+            <p>Bedroom 1</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Bedroom 2">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom2.avif?text=Beedroom+2">
-            <p>Room 2</p>
+        <div class="room-card" data-room="Garden Room" data-img="https://via.placeholder.com/150x100?text=Garden+Room">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom2.avif?text=Bedroom+2">
+            <p>Bedroom 2</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Bedroom 3">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom3.avif?text=Beedroom+3">
-            <p>Room 3</p>
+        <div class="room-card" data-room="Ocean View" data-img="https://via.placeholder.com/150x100?text=Ocean+View">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom3.avif?text=Bedroom+3">
+            <p>Bedroom 3</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Bedroom 4">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom4.avif?text=Beedroom+4">
-            <p>Room 4</p>
+        <div class="room-card" data-room="The Attic" data-img="https://via.placeholder.com/150x100?text=The+Attic">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom4.avif?text=Bedroom+4">
+            <p>Bedroom 4</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Bedroom 5">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom5.avif?text=Beedroom+5">
-            <p>Room 5</p>
+        <div class="room-card" data-room="Poolside Bed" data-img="https://via.placeholder.com/150x100?text=Poolside+Bed">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom5.avif?text=Bedroom+5">
+            <p>Bedroom 5</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Bedroom 6">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom6.avif?text=Beedroom+6">
-            <p>Room 6</p>
+        <div class="room-card" data-room="Guest Wing" data-img="https://via.placeholder.com/150x100?text=Guest+Wing">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom6.avif?text=Bedroom+6">
+            <p>Bedroom 6</p>
             <div class="assignment-slot">?</div>
         </div>
     </div>
@@ -186,20 +207,35 @@
     <table id="resultsTable">
         <thead>
             <tr>
-                <th>Room</th>
-                <th>Assigned Family</th>
+                <th>Room View</th>
+                <th>Room Name</th>
+                <th>Family Assigned</th>
             </tr>
         </thead>
         <tbody></tbody>
     </table>
-    <button onclick="location.reload()">Back to Start</button>
+
+    <div class="email-box">
+        <h3>📧 Email Results</h3>
+        <input type="email" id="emailInput" placeholder="Enter email address">
+        <button id="sendEmailBtn" style="background: #007bff; color: white;">Send Results</button>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <button id="backBtn" style="background: #6c757d; color: white;">⬅ Back to Shuffle</button>
+        <button onclick="location.reload()">Start New Draw</button>
+    </div>
 </div>
 
 <canvas id="confetti"></canvas>
 <audio id="drumroll" src="https://actions.google.com/sounds/v1/drums/drum_roll.ogg" loop></audio>
 
 <script>
-    const familyNames = ["Family A", "Family B", "Family C", "Family D", "Family E", "Family F"];
+    const familyNames = [
+        "JAIN Family", "Bansal Family", "Sahni Family", 
+        "Khandelwal urf Rawat Family", "Tahariyal Family", "Varma urf Verma Family"
+    ];
+    
     const slots = document.querySelectorAll(".assignment-slot");
     const roomCards = document.querySelectorAll(".room-card");
     const drumroll = document.getElementById("drumroll");
@@ -213,13 +249,11 @@
         if (isSpinning) return;
         isSpinning = true;
         startBtn.disabled = true;
-        nextBtn.style.display = "none";
         
-        // 3. Play drum roll
         drumroll.currentTime = 0;
         drumroll.play();
 
-        // 6. Slot Machine Style Reveal (Cycling names)
+        // Slot Machine cycling effect
         const interval = setInterval(() => {
             slots.forEach(slot => {
                 const randomName = familyNames[Math.floor(Math.random() * familyNames.length)];
@@ -227,11 +261,10 @@
             });
         }, 100);
 
-        // 4. Stop after 10 seconds
+        // Stop after 10 seconds per request
         setTimeout(() => {
             clearInterval(interval);
             drumroll.pause();
-            drumroll.currentTime = 0;
             
             revealFinal();
             startConfetti();
@@ -242,7 +275,6 @@
     };
 
     function revealFinal() {
-        // Shuffle families for real final assignment
         const shuffled = [...familyNames].sort(() => Math.random() - 0.5);
         finalMapping = [];
 
@@ -251,64 +283,26 @@
             roomCards[i].classList.add("winner");
             finalMapping.push({
                 room: roomCards[i].getAttribute('data-room'),
+                img: roomCards[i].getAttribute('data-img'),
                 family: shuffled[i]
             });
         });
     }
 
-    // 5. Next Button Logic
+    // Navigation: Show Table
     nextBtn.onclick = () => {
         const tbody = document.querySelector("#resultsTable tbody");
         tbody.innerHTML = "";
         finalMapping.forEach(item => {
-            const row = `<tr><td>${item.room}</td><td>${item.family}</td></tr>`;
+            const row = `<tr>
+                <td><img src="${item.img}" class="table-img"></td>
+                <td><strong>${item.room}</strong></td>
+                <td>${item.family}</td>
+            </tr>`;
             tbody.innerHTML += row;
         });
         document.getElementById("mainPage").style.display = "none";
         document.getElementById("resultsPage").style.display = "block";
     };
 
-    document.getElementById("resetBtn").onclick = () => {
-        location.reload();
-    };
-
-    // --- Confetti Logic ---
-    const canvas = document.getElementById("confetti");
-    const ctx = canvas.getContext("2d");
-    let particles = [];
-    let animation;
-
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-    window.onresize = resize;
-    resize();
-
-    function startConfetti() {
-        particles = Array.from({length: 150}, () => ({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            r: Math.random() * 6 + 4,
-            d: Math.random() * 5 + 1,
-            color: `hsl(${Math.random()*360},100%,50%)`
-        }));
-        animate();
-    }
-
-    function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.color;
-            ctx.fill();
-            p.y += p.d;
-            if (p.y > canvas.height) p.y = 0;
-        });
-        animation = requestAnimationFrame(animate);
-    }
-</script>
-
-</body>
-</html>
+    // Navigation: Back
