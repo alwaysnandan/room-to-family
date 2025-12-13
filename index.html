@@ -14,7 +14,7 @@
         color: #333;
     }
 
-    /* Family Names at Top */
+    /* 1. Family Names Top & Centered */
     .family-pool {
         display: flex;
         flex-wrap: wrap;
@@ -36,7 +36,7 @@
         font-size: 0.9rem;
     }
 
-    /* Room Cards at Bottom */
+    /* 2. Room Images at Bottom - Grid Layout */
     .rooms-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -56,14 +56,18 @@
 
     .room-card.winner {
         border-color: #28a745;
+        background: #e9f7ef;
         transform: scale(1.05);
     }
 
     .room-card img {
         width: 100%;
-        max-width: 150px; /* Smaller images per request */
+        max-width: 150px; /* Small room pictures */
         height: auto;
         border-radius: 8px;
+        /* Using object-fit to ensure the images look consistent */
+        object-fit: cover;
+        aspect-ratio: 16/10; 
     }
 
     .assignment-slot {
@@ -77,11 +81,8 @@
         justify-content: center;
     }
 
-    /* Buttons */
-    .controls {
-        margin: 30px 0;
-    }
-
+    /* Controls Section */
+    .controls { margin: 30px 0; }
     button {
         padding: 12px 25px;
         font-size: 16px;
@@ -90,8 +91,9 @@
         border: none;
         border-radius: 50px;
         cursor: pointer;
-        transition: background 0.2s;
+        transition: background 0.2s, transform 0.1s;
     }
+    button:active { transform: scale(0.95); }
 
     #startBtn { background: #28a745; color: white; }
     #nextBtn { background: #17a2b8; color: white; display: none; }
@@ -101,7 +103,7 @@
     #resultsPage {
         display: none;
         max-width: 800px;
-        margin: 0 auto;
+        margin: 40px auto;
         background: white;
         padding: 30px;
         border-radius: 20px;
@@ -122,29 +124,32 @@
 
     .table-img {
         width: 60px;
+        height: 40px;
+        object-fit: cover;
         border-radius: 5px;
     }
 
-    /* Email Section */
     .email-box {
         margin-top: 30px;
         padding: 20px;
         background: #f8f9fa;
+        border: 1px dashed #ccc;
         border-radius: 10px;
     }
 
     input[type="email"] {
         padding: 12px;
-        width: 250px;
+        width: 280px;
         border-radius: 5px;
         border: 1px solid #ccc;
-        margin-right: 10px;
+        margin-bottom: 10px;
     }
 
-    canvas {
+    canvas#confetti {
         position: fixed;
         top: 0; left: 0;
         pointer-events: none;
+        z-index: 999;
     }
 </style>
 </head>
@@ -168,141 +173,25 @@
         <button id="resetBtn">Reset</button>
     </div>
 
-    <div class="rooms-grid" id="roomsGrid">
-        <div class="room-card" data-room="Master Suite" data-img="https://via.placeholder.com/150x100?text=Master+Suite">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom1.avif?text=Room+1">
-            <p>Bedroom 1</p>
+    <div class="rooms-grid">
+        <div class="room-card" data-room="Master Suite" data-img="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom1.avif">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom1.avif" alt="Master Suite Image">
+            <p>Master Suite</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Garden Room" data-img="https://via.placeholder.com/150x100?text=Garden+Room">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom2.avif?text=Bedroom+2">
-            <p>Bedroom 2</p>
+        <div class="room-card" data-room="Garden Room" data-img="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom2.avif">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom2.avif" alt="Garden Room Image">
+            <p>Garden Room</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Ocean View" data-img="https://via.placeholder.com/150x100?text=Ocean+View">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom3.avif?text=Bedroom+3">
-            <p>Bedroom 3</p>
+        <div class="room-card" data-room="Ocean View" data-img="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom3.avif">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom3.avif" alt="Ocean View Image">
+            <p>Ocean View</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="The Attic" data-img="https://via.placeholder.com/150x100?text=The+Attic">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom4.avif?text=Bedroom+4">
-            <p>Bedroom 4</p>
+        <div class="room-card" data-room="The Attic" data-img="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom4.avif">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom4.avif" alt="The Attic Image">
+            <p>The Attic</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Poolside Bed" data-img="https://via.placeholder.com/150x100?text=Poolside+Bed">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom5.avif?text=Bedroom+5">
-            <p>Bedroom 5</p>
-            <div class="assignment-slot">?</div>
-        </div>
-        <div class="room-card" data-room="Guest Wing" data-img="https://via.placeholder.com/150x100?text=Guest+Wing">
-            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom6.avif?text=Bedroom+6">
-            <p>Bedroom 6</p>
-            <div class="assignment-slot">?</div>
-        </div>
-    </div>
-</div>
-
-<div id="resultsPage">
-    <h1>📋 Final Assignments</h1>
-    <table id="resultsTable">
-        <thead>
-            <tr>
-                <th>Room View</th>
-                <th>Room Name</th>
-                <th>Family Assigned</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-
-    <div class="email-box">
-        <h3>📧 Email Results</h3>
-        <input type="email" id="emailInput" placeholder="Enter email address">
-        <button id="sendEmailBtn" style="background: #007bff; color: white;">Send Results</button>
-    </div>
-
-    <div style="margin-top: 20px;">
-        <button id="backBtn" style="background: #6c757d; color: white;">⬅ Back to Shuffle</button>
-        <button onclick="location.reload()">Start New Draw</button>
-    </div>
-</div>
-
-<canvas id="confetti"></canvas>
-<audio id="drumroll" src="https://actions.google.com/sounds/v1/drums/drum_roll.ogg" loop></audio>
-
-<script>
-    const familyNames = [
-        "JAIN Family", "Bansal Family", "Sahni Family", 
-        "Khandelwal urf Rawat Family", "Tahariyal Family", "Varma urf Verma Family"
-    ];
-    
-    const slots = document.querySelectorAll(".assignment-slot");
-    const roomCards = document.querySelectorAll(".room-card");
-    const drumroll = document.getElementById("drumroll");
-    const startBtn = document.getElementById("startBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    
-    let isSpinning = false;
-    let finalMapping = [];
-
-    startBtn.onclick = () => {
-        if (isSpinning) return;
-        isSpinning = true;
-        startBtn.disabled = true;
-        
-        drumroll.currentTime = 0;
-        drumroll.play();
-
-        // Slot Machine cycling effect
-        const interval = setInterval(() => {
-            slots.forEach(slot => {
-                const randomName = familyNames[Math.floor(Math.random() * familyNames.length)];
-                slot.innerText = randomName;
-            });
-        }, 100);
-
-        // Stop after 10 seconds per request
-        setTimeout(() => {
-            clearInterval(interval);
-            drumroll.pause();
-            
-            revealFinal();
-            startConfetti();
-            startBtn.disabled = false;
-            nextBtn.style.display = "inline-block";
-            isSpinning = false;
-        }, 10000);
-    };
-
-    function revealFinal() {
-        const shuffled = [...familyNames].sort(() => Math.random() - 0.5);
-        finalMapping = [];
-
-        slots.forEach((slot, i) => {
-            slot.innerText = shuffled[i];
-            roomCards[i].classList.add("winner");
-            finalMapping.push({
-                room: roomCards[i].getAttribute('data-room'),
-                img: roomCards[i].getAttribute('data-img'),
-                family: shuffled[i]
-            });
-        });
-    }
-
-    // Navigation: Show Table
-    nextBtn.onclick = () => {
-        const tbody = document.querySelector("#resultsTable tbody");
-        tbody.innerHTML = "";
-        finalMapping.forEach(item => {
-            const row = `<tr>
-                <td><img src="${item.img}" class="table-img"></td>
-                <td><strong>${item.room}</strong></td>
-                <td>${item.family}</td>
-            </tr>`;
-            tbody.innerHTML += row;
-        });
-        document.getElementById("mainPage").style.display = "none";
-        document.getElementById("resultsPage").style.display = "block";
-    };
-
-    // Navigation: Back
+        <div class="room-card" data-room="Poolside Bed
