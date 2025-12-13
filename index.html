@@ -75,10 +75,10 @@
         font-weight: bold;
         color: #dc3545;
         min-height: 40px;
-        margin-top: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
+        margin-top: 10px;
     }
 
     /* Controls Section */
@@ -194,4 +194,183 @@
             <p>The Attic</p>
             <div class="assignment-slot">?</div>
         </div>
-        <div class="room-card" data-room="Poolside Bed
+        <div class="room-card" data-room="Poolside Bed" data-img="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom5.avif">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom5.avif" alt="Poolside Bed Image">
+            <p>Poolside Bed</p>
+            <div class="assignment-slot">?</div>
+        </div>
+        <div class="room-card" data-room="Guest Wing" data-img="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom6.avif">
+            <img src="https://raw.githubusercontent.com/alwaysnandan/room-to-family/refs/heads/main/bedroom6.avif" alt="Guest Wing Image">
+            <p>Guest Wing</p>
+            <div class="assignment-slot">?</div>
+        </div>
+    </div>
+</div>
+
+<div id="resultsPage">
+    <h1>📋 Final Assignments</h1>
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th>Room View</th>
+                <th>Room Name</th>
+                <th>Family Assigned</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="email-box">
+        <h3>📧 Email the Results</h3>
+        <input type="email" id="emailInput" placeholder="Enter email address">
+        <br>
+        <button id="sendEmailBtn" style="background: #007bff; color: white;">Send Results</button>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <button id="backBtn" style="background: #6c757d; color: white;">⬅ Back to Cards</button>
+        <button onclick="location.reload()">Start New Draw</button>
+    </div>
+</div>
+
+<canvas id="confetti"></canvas>
+<audio id="drumroll" src="https://www.soundjay.com/misc/sounds/drum-roll-01.mp3" preload="auto"></audio>
+
+<script>
+    // 1. Data Setup
+    const familyNames = [
+        "JAIN Family", "Bansal Family", "Sahni Family", 
+        "Khandelwal urf Rawat Family", "Tahariyal Family", "Varma urf Verma Family"
+    ];
+    
+    const slots = document.querySelectorAll(".assignment-slot");
+    const roomCards = document.querySelectorAll(".room-card");
+    const drumroll = document.getElementById("drumroll");
+    const startBtn = document.getElementById("startBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    
+    let isSpinning = false;
+    let finalMapping = [];
+
+    // 2. Lucky Draw Logic
+    startBtn.onclick = function() {
+        if (isSpinning) return;
+        isSpinning = true;
+        startBtn.disabled = true;
+        nextBtn.style.display = "none";
+        
+        // Try to play audio, but catch error if browser policy blocks it.
+        drumroll.currentTime = 0;
+        drumroll.play().catch(e => console.log("Audio blocked or failed to load. Running animation silently."));
+
+        // Slot Machine Effect: 10 seconds of rapid cycling
+        const interval = setInterval(() => {
+            slots.forEach(slot => {
+                const randomName = familyNames[Math.floor(Math.random() * familyNames.length)];
+                slot.innerText = randomName;
+                slot.style.color = "#888"; // Subtle grey during spin
+            });
+        }, 80);
+
+        setTimeout(() => {
+            clearInterval(interval);
+            drumroll.pause();
+            
+            const shuffled = [...familyNames].sort(() => Math.random() - 0.5);
+            finalMapping = [];
+
+            // Assign final results
+            slots.forEach((slot, i) => {
+                slot.innerText = shuffled[i];
+                slot.style.color = "#dc3545"; // Final red color
+                roomCards[i].classList.add("winner");
+                
+                finalMapping.push({
+                    room: roomCards[i].getAttribute('data-room'),
+                    img: roomCards[i].getAttribute('data-img'),
+                    family: shuffled[i]
+                });
+            });
+
+            startConfetti();
+            startBtn.disabled = false;
+            nextBtn.style.display = "inline-block";
+            isSpinning = false;
+        }, 10000); // 10 second delay
+    };
+
+    // 3. Navigation Logic
+    nextBtn.onclick = function() {
+        const tbody = document.querySelector("#resultsTable tbody");
+        tbody.innerHTML = "";
+        finalMapping.forEach(item => {
+            // Note: The new, real image URLs are used here.
+            tbody.innerHTML += `
+                <tr>
+                    <td><img src="${item.img}" class="table-img"></td>
+                    <td><strong>${item.room}</strong></td>
+                    <td>${item.family}</td>
+                </tr>`;
+        });
+        document.getElementById("mainPage").style.display = "none";
+        document.getElementById("resultsPage").style.display = "block";
+    };
+
+    document.getElementById("backBtn").onclick = function() {
+        document.getElementById("resultsPage").style.display = "none";
+        document.getElementById("mainPage").style.display = "block";
+    };
+
+    // 4. Email Feature (Mailto)
+    document.getElementById("sendEmailBtn").onclick = function() {
+        const email = document.getElementById("emailInput").value;
+        if (!email) return alert("Please enter an email address.");
+
+        let body = "Vacation Home Room Assignments:%0D%0A%0D%0A";
+        finalMapping.forEach(item => { body += `${item.room}: ${item.family}%0D%0A`; });
+        
+        window.location.href = `mailto:${email}?subject=Vacation Assignments&body=${body}`;
+    };
+
+    document.getElementById("resetBtn").onclick = () => location.reload();
+
+    // 5. Confetti Effect (Same as before)
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animationId;
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.onresize = resize;
+    resize();
+
+    function startConfetti() {
+        particles = Array.from({length: 120}, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 5 + 2,
+            d: Math.random() * 3 + 1,
+            color: `hsl(${Math.random()*360},80%,60%)`
+        }));
+        animateConfetti();
+    }
+
+    function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+            p.y += p.d;
+            if (p.y > canvas.height) p.y = 0;
+        });
+        animationId = requestAnimationFrame(animateConfetti);
+    }
+</script>
+
+</body>
+</html>
