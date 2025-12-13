@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Room Lucky Draw</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+h1 { margin-bottom: 20px; }
+.container {
+    display: flex;
+    width: 90%;
+    max-width: 1100px;
+    justify-content: space-between;
+}
+.rooms, .families { flex: 1; padding: 10px; }
+.room-card {
+    margin-bottom: 15px;
+    padding: 10px;
+    background: white;
+    border-radius: 8px;
+    text-align: center;
+}
+.room-card img {
+    width: 100%;
+    border-radius: 5px;
+}
+.family {
+    padding: 12px;
+    margin: 8px 0;
+    background: #ffffff;
+    border-radius: 6px;
+    font-size: 18px;
+    text-align: center;
+    position: relative;
+    transition: transform 1.5s ease-in-out;
+}
+#startBtn {
+    padding: 15px 25px;
+    font-size: 20px;
+    margin-top: 30px;
+    cursor: pointer;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<h1>Vacation Home – Lucky Draw Room Assignment</h1>
+
+<div class="container">
+    <div class="rooms">
+        <div class="room-card"><img src="https://via.placeholder.com/300x180?text=Room+1"><p>Room 1</p></div>
+        <div class="room-card"><img src="https://via.placeholder.com/300x180?text=Room+2"><p>Room 2</p></div>
+        <div class="room-card"><img src="https://via.placeholder.com/300x180?text=Room+3"><p>Room 3</p></div>
+        <div class="room-card"><img src="https://via.placeholder.com/300x180?text=Room+4"><p>Room 4</p></div>
+        <div class="room-card"><img src="https://via.placeholder.com/300x180?text=Room+5"><p>Room 5</p></div>
+        <div class="room-card"><img src="https://via.placeholder.com/300x180?text=Room+6"><p>Room 6</p></div>
+    </div>
+
+    <div class="families">
+        <div class="family">Family A</div>
+        <div class="family">Family B</div>
+        <div class="family">Family C</div>
+        <div class="family">Family D</div>
+        <div class="family">Family E</div>
+        <div class="family">Family F</div>
+    </div>
+</div>
+
+<button id="startBtn">Start Lucky Draw</button>
+
+<script>
+document.getElementById("startBtn").addEventListener("click", function () {
+    const families = Array.from(document.querySelectorAll(".family"));
+    const rooms = Array.from(document.querySelectorAll(".room-card"));
+    const shuffledRooms = rooms.sort(() => Math.random() - 0.5);
+
+    families.forEach((family, idx) => {
+        const targetRoom = shuffledRooms[idx];
+        const roomRect = targetRoom.getBoundingClientRect();
+        const famRect = family.getBoundingClientRect();
+        const deltaX = roomRect.left - famRect.left + 40;
+        const deltaY = roomRect.top - famRect.top + 40;
+        family.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+    });
+});
+</script>
+
+</body>
+</html>
