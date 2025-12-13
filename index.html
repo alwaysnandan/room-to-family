@@ -2,61 +2,93 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Room Lucky Draw</title>
 <style>
 body {
     font-family: Arial, sans-serif;
-    background: #f5f5f5;
+    background: #f2f2f2;
     margin: 0;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    padding: 15px;
+    text-align: center;
 }
-h1 { margin-bottom: 20px; }
+h1 { margin-bottom: 10px; }
+
 .container {
     display: flex;
-    width: 90%;
-    max-width: 1100px;
-    justify-content: space-between;
+    flex-direction: column;
 }
-.rooms, .families { flex: 1; padding: 10px; }
-.room-card {
-    margin-bottom: 15px;
+
+@media (min-width: 768px) {
+    .container {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+}
+
+.rooms, .families {
+    flex: 1;
     padding: 10px;
-    background: white;
-    border-radius: 8px;
-    text-align: center;
 }
+
+.room-card, .family {
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
 .room-card img {
     width: 100%;
-    border-radius: 5px;
+    border-radius: 8px;
 }
+
 .family {
-    padding: 12px;
-    margin: 8px 0;
-    background: #ffffff;
-    border-radius: 6px;
     font-size: 18px;
-    text-align: center;
-    position: relative;
     transition: transform 1.5s ease-in-out;
 }
-#startBtn {
-    padding: 15px 25px;
-    font-size: 20px;
-    margin-top: 30px;
-    cursor: pointer;
-    background: #007bff;
-    color: white;
+
+.buttons {
+    margin-top: 20px;
+}
+
+button {
+    padding: 12px 18px;
+    font-size: 16px;
+    margin: 5px;
     border: none;
     border-radius: 8px;
+    cursor: pointer;
+}
+
+#startBtn { background: #007bff; color: white; }
+#resetBtn { background: #6c757d; color: white; }
+
+.shuffle {
+    animation: shake 0.5s infinite;
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
 }
 </style>
 </head>
 <body>
 
-<h1>Vacation Home – Lucky Draw Room Assignment</h1>
+<h1>🎲 Vacation Home Lucky Draw 🎉</h1>
+
+<canvas id="confetti"></canvas>
 
 <div class="container">
     <div class="rooms">
@@ -78,23 +110,84 @@ h1 { margin-bottom: 20px; }
     </div>
 </div>
 
-<button id="startBtn">Start Lucky Draw</button>
+<div class="buttons">
+    <button id="startBtn">Start Lucky Draw</button>
+    <button id="resetBtn">Reset</button>
+</div>
+
+<audio id="drumroll" src="https://actions.google.com/sounds/v1/drums/drum_roll.ogg"></audio>
 
 <script>
-document.getElementById("startBtn").addEventListener("click", function () {
-    const families = Array.from(document.querySelectorAll(".family"));
-    const rooms = Array.from(document.querySelectorAll(".room-card"));
-    const shuffledRooms = rooms.sort(() => Math.random() - 0.5);
+const families = document.querySelectorAll(".family");
+const rooms = document.querySelectorAll(".room-card");
+const drumroll = document.getElementById("drumroll");
 
-    families.forEach((family, idx) => {
-        const targetRoom = shuffledRooms[idx];
-        const roomRect = targetRoom.getBoundingClientRect();
-        const famRect = family.getBoundingClientRect();
-        const deltaX = roomRect.left - famRect.left + 40;
-        const deltaY = roomRect.top - famRect.top + 40;
-        family.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+document.getElementById("startBtn").onclick = () => {
+    drumroll.play();
+
+    families.forEach(f => f.classList.add("shuffle"));
+
+    setTimeout(() => {
+        families.forEach(f => f.classList.remove("shuffle"));
+
+        const shuffledRooms = Array.from(rooms).sort(() => Math.random() - 0.5);
+
+        families.forEach((family, i) => {
+            const r = shuffledRooms[i].getBoundingClientRect();
+            const f = family.getBoundingClientRect();
+            family.style.transform =
+                `translate(${r.left - f.left + 30}px, ${r.top - f.top + 30}px)`;
+        });
+
+        startConfetti();
+    }, 3000);
+};
+
+document.getElementById("resetBtn").onclick = () => {
+    families.forEach(f => f.style.transform = "none");
+    stopConfetti();
+};
+
+// Confetti
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+let particles = [];
+let animation;
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.onresize = resize;
+resize();
+
+function startConfetti() {
+    particles = Array.from({length: 150}, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 5 + 1
+    }));
+    animate();
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${Math.random()*360},100%,50%)`;
+        ctx.fill();
+        p.y += p.d;
+        if (p.y > canvas.height) p.y = 0;
     });
-});
+    animation = requestAnimationFrame(animate);
+}
+
+function stopConfetti() {
+    cancelAnimationFrame(animation);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
 </script>
 
 </body>
