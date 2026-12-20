@@ -60,7 +60,7 @@
         padding: 22px;
         background: rgba(20,2,6,0.55);
         border: 1px solid rgba(212,175,55,0.55);
-        border-radius: 6px;
+        border-radius: 22px;
         box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 0 4px rgba(20,2,6,0.55), inset 0 0 0 5px rgba(212,175,55,0.25);
     }
 
@@ -68,7 +68,7 @@
         background: var(--gold-grad);
         color: #3a0710;
         padding: 9px 20px;
-        border-radius: 2px;
+        border-radius: 999px;
         font-weight: 700;
         font-size: 0.95rem;
         letter-spacing: 0.05em;
@@ -78,16 +78,18 @@
     /* 2. Room Images - Grid Layout */
     .rooms-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        grid-template-columns: repeat(5, 1fr);
         gap: 22px;
-        max-width: 1100px;
+        max-width: 1150px;
         margin: 0 auto;
     }
+
+    @media (max-width: 900px) { .rooms-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
 
     .room-card {
         background: linear-gradient(180deg, #3b0812 0%, #240409 100%);
         color: var(--gold-light);
-        border-radius: 4px;
+        border-radius: 22px;
         padding: 12px;
         box-shadow: 0 10px 24px rgba(0,0,0,0.55);
         border: 1px solid rgba(212,175,55,0.6);
@@ -106,13 +108,17 @@
         width: 100%;
         max-width: 150px;
         height: auto;
-        border-radius: 2px;
+        border-radius: 14px;
         border: 2px solid var(--gold);
         object-fit: cover;
         aspect-ratio: 16/10;
     }
 
-    .room-card.excluded { opacity: 0.8; border: 1px dashed rgba(212,175,55,0.6); background: rgba(20,2,6,0.5); }
+    .room-card.excluded {
+        grid-column: 1 / -1; justify-self: center; width: min(260px, 100%); box-sizing: border-box;
+        opacity: 0.45; filter: grayscale(0.85);
+        border: 1px dashed rgba(212,175,55,0.5); background: rgba(20,2,6,0.5);
+    }
     .assignment-slot.not-in-draw { font-size: 0.9rem; color: #cdb98a; font-style: italic; font-weight: 400; }
 
     .assignment-slot {
@@ -136,7 +142,7 @@
         letter-spacing: 0.08em;
         margin: 5px;
         border: 1px solid var(--gold);
-        border-radius: 2px;
+        border-radius: 999px;
         cursor: pointer;
         transition: filter 0.2s, transform 0.1s, box-shadow 0.2s;
     }
@@ -158,7 +164,7 @@
         color: #3a0710;
         padding: 34px;
         border: 2px solid var(--gold);
-        border-radius: 4px;
+        border-radius: 28px;
         box-shadow: 0 0 0 6px var(--velvet-deep), 0 0 0 7px var(--gold), 0 20px 50px rgba(0,0,0,0.65);
     }
     #resultsPage h1 { filter: none; background: linear-gradient(135deg, #8a6400, #c9a227, #8a6400); -webkit-background-clip: text; background-clip: text; }
@@ -186,6 +192,7 @@
         width: 60px;
         height: 40px;
         object-fit: cover;
+        border-radius: 8px;
         border: 1px solid var(--gold);
     }
 
@@ -194,7 +201,7 @@
         padding: 20px;
         background: rgba(212,175,55,0.1);
         border: 1px dashed var(--gold);
-        border-radius: 4px;
+        border-radius: 18px;
     }
 
     input[type="email"] {
@@ -202,11 +209,17 @@
         padding: 12px;
         width: 280px;
         max-width: 90%;
-        border-radius: 2px;
+        border-radius: 999px;
+        padding-left: 18px;
         border: 1px solid var(--gold);
         background: #fff;
         margin-bottom: 10px;
     }
+
+    /* Intro: things pop onto the stage one by one */
+    .pre-hide { opacity: 0 !important; transform: scale(0.2) !important; animation: none !important; }
+    .pop-in { animation: popIn 0.7s cubic-bezier(0.2, 1.7, 0.4, 1) backwards; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.2) rotate(-8deg); filter: brightness(3); } 60% { filter: brightness(1.8); } }
 
     /* Drama: spotlight, countdown overlay, reveal pop, flash */
     #overlay {
@@ -369,6 +382,38 @@
         roomCards.forEach(c => c.classList.remove("winner", "spotlight", "settled"));
         slots.forEach(s => { s.innerText = "?"; s.style.color = "#b89b5e"; });
 
+        // Grand introduction: families pop in one by one, then the bedrooms, then the draw
+        const tags = [...document.querySelectorAll(".family-tag")];
+        const allCards = [...document.querySelectorAll(".room-card")];
+        [...tags, ...allCards].forEach(el => { el.classList.remove("pop-in"); el.classList.add("pre-hide"); });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        await sleep(600);
+
+        async function popIn(el, step) {
+            el.classList.remove("pre-hide");
+            el.classList.add("pop-in");
+            el.addEventListener("animationend", () => el.classList.remove("pop-in"), { once: true });
+            beep(392 + step * 70, 0.25, "triangle", 0.14);
+            beep(784 + step * 140, 0.12, "sine", 0.06);
+        }
+
+        await showOverlay("Tonight's contenders…", 1800);
+        overlay.classList.remove("show");
+        await sleep(400);
+        for (let i = 0; i < tags.length; i++) { await popIn(tags[i], i); await sleep(900); }
+        await sleep(700);
+
+        await showOverlay("…and the rooms", 1800);
+        overlay.classList.remove("show");
+        await sleep(400);
+        for (let i = 0; i < allCards.length; i++) {
+            allCards[i].scrollIntoView({ behavior: "smooth", block: "center" });
+            await sleep(350);
+            await popIn(allCards[i], i);
+            await sleep(1000);
+        }
+        await sleep(600);
+
         // Decide the outcome up front (Fisher-Yates shuffle, unbiased)
         const shuffled = [...familyNames];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -391,7 +436,7 @@
             beep(180 + Math.random() * 60, 0.04, "square", 0.03);
         }, 90);
 
-        await showOverlay("The draw begins…", 2000);
+        await showOverlay("Let the draw begin!", 2200);
         overlay.classList.remove("show");
         await sleep(2500);
 
