@@ -77,14 +77,15 @@
 
     /* 2. Room Images - Grid Layout */
     .rooms-grid {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 22px;
-        max-width: 1150px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 26px;
+        max-width: 1120px;
         margin: 0 auto;
     }
-
-    @media (max-width: 900px) { .rooms-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
+    .row-break { flex-basis: 100%; height: 0; }
+    .rooms-grid .room-card { flex: 0 1 340px; min-width: 0; box-sizing: border-box; }
 
     .room-card {
         background: linear-gradient(180deg, #3b0812 0%, #240409 100%);
@@ -95,7 +96,25 @@
         border: 1px solid rgba(212,175,55,0.6);
         transition: all 0.3s;
     }
-    .room-card p { margin: 10px 0 0; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.85rem; color: var(--gold); }
+    .room-card p { margin: 14px 0 0; font-size: 1rem !important; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.85rem; color: var(--gold); }
+
+    .room-card { position: relative; }
+    .room-card.settled::after {
+        content: "\2713";
+        position: absolute; top: -16px; right: -12px;
+        width: 40px; height: 40px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 35% 30%, #4be37a, #12a14b 70%);
+        color: #fff; font: 700 24px/1 Arial, sans-serif;
+        border: 2px solid #fff8e1;
+        box-shadow: 0 0 16px rgba(60,230,120,0.9), 0 3px 8px rgba(0,0,0,0.5);
+        animation: checkPop 0.6s cubic-bezier(0.2, 1.8, 0.4, 1) 0.15s backwards;
+    }
+    @keyframes checkPop { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
+
+    .room-card.lifted { z-index: 1002; box-shadow: 0 0 70px 16px rgba(255,220,120,0.85), 0 10px 24px rgba(0,0,0,0.6); }
+    #overlay.low { align-items: flex-end; padding-bottom: 5vh; box-sizing: border-box; }
+    #overlay.low #overlayText { font-size: 4rem; }
 
     .room-card.winner {
         border-color: var(--gold);
@@ -106,7 +125,7 @@
 
     .room-card img {
         width: 100%;
-        max-width: 150px;
+        max-width: none;
         height: auto;
         border-radius: 14px;
         border: 2px solid var(--gold);
@@ -115,14 +134,14 @@
     }
 
     .room-card.excluded {
-        grid-column: 1 / -1; justify-self: center; width: min(260px, 100%); box-sizing: border-box;
+        flex: 0 1 280px !important;
         opacity: 0.45; filter: grayscale(0.85);
         border: 1px dashed rgba(212,175,55,0.5); background: rgba(20,2,6,0.5);
     }
     .assignment-slot.not-in-draw { font-size: 0.9rem; color: #cdb98a; font-style: italic; font-weight: 400; }
 
     .assignment-slot {
-        font-size: 1.1rem;
+        font-size: 1.3rem;
         font-weight: 700;
         color: var(--gold);
         min-height: 40px;
@@ -152,7 +171,7 @@
 
     #startBtn { background: var(--gold-grad); color: #3a0710; }
     #nextBtn { background: var(--velvet); color: var(--gold-light); display: none; }
-    #resetBtn { background: transparent; color: var(--gold-light); }
+    #resetBtn, #musicBtn { background: transparent; color: var(--gold-light); }
     #sendEmailBtn, #backBtn { background: var(--velvet); color: var(--gold-light); }
 
     /* Results Table Page */
@@ -217,6 +236,7 @@
     }
 
     /* Intro: things pop onto the stage one by one */
+    .room-hidden { visibility: hidden; }
     .pre-hide { opacity: 0 !important; transform: scale(0.2) !important; animation: none !important; }
     .pop-in { animation: popIn 0.7s cubic-bezier(0.2, 1.7, 0.4, 1) backwards; }
     @keyframes popIn { from { opacity: 0; transform: scale(0.2) rotate(-8deg); filter: brightness(3); } 60% { filter: brightness(1.8); } }
@@ -267,6 +287,7 @@
         <button id="startBtn">🎰 Start Lucky Draw</button>
         <button id="nextBtn">View Final Table ➔</button>
         <button id="resetBtn">Reset</button>
+        <button id="musicBtn">🎵 Music: On</button>
     </div>
 
     <div class="rooms-grid">
@@ -295,6 +316,7 @@
             <p>Bedroom 5</p>
             <div class="assignment-slot">?</div>
         </div>
+        <div class="row-break"></div>
         <div class="room-card excluded" data-room="Bedroom 6 (Bunk Room)" data-img="bedroom6.jpg">
             <img src="bedroom6.jpg" alt="Bedroom photo">
             <p>Bedroom 6 – Bunk Room</p>
@@ -353,9 +375,95 @@
 
     // Sound effects synthesised in the browser (no external files needed)
     let audioCtx;
+    function getCtx() {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+    }
+
+    // Mild cinematic background music, synthesised live: a warm slow-moving pad,
+    // a soft heartbeat pulse and a gentle echoing arpeggio over Am - F - C - G.
+    const CHORDS = [
+        [110.00, 164.81, 220.00, 261.63],   // Am
+        [87.31, 130.81, 174.61, 220.00],    // F
+        [130.81, 196.00, 261.63, 329.63],   // C
+        [98.00, 146.83, 196.00, 246.94]     // G
+    ];
+    const BEAT = 1.2; // seconds per beat; four beats per chord
+    let music = null, musicOn = true;
+
+    function startMusic() {
+        if (music || !musicOn) return;
+        try {
+            const ctx = getCtx();
+            const master = ctx.createGain();
+            master.gain.setValueAtTime(0.0001, ctx.currentTime);
+            master.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 4);
+            master.connect(ctx.destination);
+
+            // Pad: four detuned saws through a slowly breathing low-pass filter
+            const padFilter = ctx.createBiquadFilter();
+            padFilter.type = "lowpass"; padFilter.frequency.value = 650; padFilter.Q.value = 2;
+            const padGain = ctx.createGain(); padGain.gain.value = 0.05;
+            padFilter.connect(padGain); padGain.connect(master);
+            const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+            lfo.frequency.value = 0.09; lfoGain.gain.value = 320;
+            lfo.connect(lfoGain); lfoGain.connect(padFilter.frequency); lfo.start();
+            const padOscs = CHORDS[0].map((f, i) => {
+                const o = ctx.createOscillator();
+                o.type = "sawtooth"; o.frequency.value = f; o.detune.value = (i % 2 ? 7 : -7);
+                o.connect(padFilter); o.start(); return o;
+            });
+
+            // Echo bus for the arpeggio
+            const delay = ctx.createDelay(1.5); delay.delayTime.value = BEAT * 0.75;
+            const fb = ctx.createGain(); fb.gain.value = 0.38;
+            const wet = ctx.createGain(); wet.gain.value = 0.5;
+            delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+
+            let beat = 0;
+            function tick() {
+                const t = ctx.currentTime;
+                const chord = CHORDS[Math.floor(beat / 4) % CHORDS.length];
+                if (beat % 4 === 0) padOscs.forEach((o, i) => o.frequency.setTargetAtTime(chord[i], t, 0.6));
+
+                // heartbeat: soft low thump on every beat, a little stronger on beat 1
+                const k = ctx.createOscillator(), kg = ctx.createGain();
+                k.type = "sine";
+                k.frequency.setValueAtTime(95, t); k.frequency.exponentialRampToValueAtTime(42, t + 0.25);
+                kg.gain.setValueAtTime(beat % 4 === 0 ? 0.32 : 0.18, t);
+                kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+                k.connect(kg); kg.connect(master); k.start(t); k.stop(t + 0.4);
+
+                // arpeggio: one soft high note per beat, echoed
+                const n = chord[(beat * 2 + 1) % 4] * 2 * (beat % 8 >= 4 ? 2 : 1);
+                const a = ctx.createOscillator(), ag = ctx.createGain();
+                a.type = "triangle"; a.frequency.value = n;
+                ag.gain.setValueAtTime(0.0001, t);
+                ag.gain.exponentialRampToValueAtTime(0.07, t + 0.04);
+                ag.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
+                a.connect(ag); ag.connect(master); ag.connect(delay); a.start(t); a.stop(t + 1.1);
+                beat++;
+            }
+            tick();
+            const timer = setInterval(tick, BEAT * 1000);
+            music = { ctx, master, padOscs, lfo, timer };
+        } catch (e) { music = null; }
+    }
+
+    function stopMusic(fadeSeconds = 3) {
+        if (!music) return;
+        const m = music; music = null;
+        clearInterval(m.timer);
+        const t = m.ctx.currentTime;
+        m.master.gain.cancelScheduledValues(t);
+        m.master.gain.setValueAtTime(Math.max(m.master.gain.value, 0.0001), t);
+        m.master.gain.exponentialRampToValueAtTime(0.0001, t + fadeSeconds);
+        setTimeout(() => { [...m.padOscs, m.lfo].forEach(o => { try { o.stop(); } catch (e) {} }); m.master.disconnect(); }, fadeSeconds * 1000 + 200);
+    }
     function beep(freq, dur, type = "square", vol = 0.08) {
         try {
-            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            getCtx();
             const o = audioCtx.createOscillator(), g = audioCtx.createGain();
             o.type = type; o.frequency.value = freq;
             g.gain.setValueAtTime(vol, audioCtx.currentTime);
@@ -377,6 +485,7 @@
     startBtn.onclick = async function() {
         if (isSpinning) return;
         isSpinning = true;
+        startMusic();
         startBtn.disabled = true;
         nextBtn.style.display = "none";
         roomCards.forEach(c => c.classList.remove("winner", "spotlight", "settled"));
@@ -385,9 +494,68 @@
         // Grand introduction: families pop in one by one, then the bedrooms, then the draw
         const tags = [...document.querySelectorAll(".family-tag")];
         const allCards = [...document.querySelectorAll(".room-card")];
-        [...tags, ...allCards].forEach(el => { el.classList.remove("pop-in"); el.classList.add("pre-hide"); });
+        tags.forEach(el => { el.classList.remove("pop-in"); el.classList.add("pre-hide"); });
+        allCards.forEach(el => { el.classList.remove("pop-in"); el.classList.add("room-hidden"); });
         window.scrollTo({ top: 0, behavior: "smooth" });
         await sleep(600);
+
+        // Show a room as a big picture mid-screen, then fly it into its card
+        async function flyIn(card, step) {
+            card.scrollIntoView({ behavior: "auto", block: "center" });
+            await sleep(200);
+            const img = card.querySelector("img");
+            const r = img.getBoundingClientRect();
+            const bigW = Math.min(window.innerWidth * 0.85, 820);
+            const s = bigW / r.width;
+            const dx = window.innerWidth / 2 - (r.left + r.width / 2);
+            const dy = window.innerHeight / 2 - (r.top + r.height / 2) - 24;
+
+            const big = document.createElement("img");
+            big.src = img.src;
+            Object.assign(big.style, {
+                position: "fixed", left: r.left + "px", top: r.top + "px",
+                width: r.width + "px", height: r.height + "px", objectFit: "cover",
+                zIndex: 1002, borderRadius: "14px", border: "2px solid #d4af37",
+                boxShadow: "0 0 60px rgba(255,214,120,0.85)", pointerEvents: "none"
+            });
+            const cap = document.createElement("div");
+            const excluded = card.classList.contains("excluded");
+            cap.textContent = card.getAttribute("data-room");
+            if (excluded) {
+                const note = document.createElement("div");
+                note.textContent = "Not included in the lucky draw \u2013 kept open for the kids";
+                Object.assign(note.style, { fontSize: "1.1rem", letterSpacing: "0.06em", textTransform: "none",
+                    fontStyle: "italic", marginTop: "10px", color: "#ffd9a0" });
+                cap.append(note);
+            }
+            Object.assign(cap.style, {
+                position: "fixed", left: "0", right: "0", textAlign: "center", zIndex: 1003,
+                top: (window.innerHeight / 2 + (r.height * s) / 2 + 4) + "px",
+                color: "#f3e2a0", fontSize: "2rem", letterSpacing: "0.12em", textTransform: "uppercase",
+                textShadow: "0 0 20px #d4af37", pointerEvents: "none"
+            });
+            overlayText.textContent = "";
+            overlay.classList.add("show");
+            document.body.append(big, cap);
+
+            beep(330 + step * 60, 0.4, "triangle", 0.16);
+            const there = `translate(${dx}px, ${dy}px) scale(${s})`;
+            await big.animate(
+                [{ transform: `translate(${dx}px, ${dy}px) scale(0.15)`, opacity: 0 }, { transform: there, opacity: 1 }],
+                { duration: 750, easing: "cubic-bezier(0.2, 1.3, 0.4, 1)", fill: "forwards" }
+            ).finished;
+            await sleep(1700);
+
+            cap.remove();
+            overlay.classList.remove("show");
+            beep(660, 0.15, "sine", 0.1);
+            await big.animate([{ transform: there }, { transform: "none" }],
+                { duration: 850, easing: "ease-in-out", fill: "forwards" }).finished;
+            card.classList.remove("room-hidden");
+            card.classList.add("pop-in");
+            card.addEventListener("animationend", () => card.classList.remove("pop-in"), { once: true });
+            big.remove();
+        }
 
         async function popIn(el, step) {
             el.classList.remove("pre-hide");
@@ -406,12 +574,7 @@
         await showOverlay("…and the rooms", 1800);
         overlay.classList.remove("show");
         await sleep(400);
-        for (let i = 0; i < allCards.length; i++) {
-            allCards[i].scrollIntoView({ behavior: "smooth", block: "center" });
-            await sleep(350);
-            await popIn(allCards[i], i);
-            await sleep(1000);
-        }
+        for (let i = 0; i < allCards.length; i++) { await flyIn(allCards[i], i); await sleep(500); }
         await sleep(600);
 
         // Decide the outcome up front (Fisher-Yates shuffle, unbiased)
@@ -440,26 +603,51 @@
         overlay.classList.remove("show");
         await sleep(2500);
 
-        // Reveal one room at a time, last room first, building up to Bedroom 1
+        // Reveal one room at a time, last room first, building up to Bedroom 1.
+        // Each room is lifted to the centre of the screen, shown big, then sent back.
+        overlay.classList.add("low");
         for (let i = slots.length - 1; i >= 0; i--) {
             const card = roomCards[i];
-            card.classList.add("spotlight");
-            card.scrollIntoView({ behavior: "smooth", block: "center" });
-            await sleep(400);
+            card.scrollIntoView({ behavior: "auto", block: "center" });
+            await sleep(200);
+
+            const r = card.getBoundingClientRect();
+            const s = Math.min(1.9, (window.innerHeight * 0.68) / r.height, (window.innerWidth * 0.92) / r.width);
+            const dx = window.innerWidth / 2 - (r.left + r.width / 2);
+            const dy = window.innerHeight * 0.42 - (r.top + r.height / 2);
+            const big = `translate(${dx}px, ${dy}px) scale(${s})`;
+
+            card.classList.add("lifted");
+            overlayText.textContent = "";
+            overlay.classList.add("show");
+            beep(220, 0.5, "triangle", 0.16);
+            const lift = card.animate([{ transform: "none" }, { transform: big }],
+                { duration: 800, easing: "cubic-bezier(0.2, 1.3, 0.4, 1)", fill: "forwards" });
+            await lift.finished;
+            await sleep(300);
+
             for (const n of [3, 2, 1]) { beep(300 + (3 - n) * 100, 0.25, "sine", 0.15); await showOverlay(n, 700); }
-            overlay.classList.remove("show");
+            overlayText.textContent = "";
             await sleep(500 + (i === 0 ? 1500 : 0)); // extra hush before the final room
 
             settled.add(i);
             slots[i].innerText = finalMapping[i].family;
             slots[i].style.color = "#ffe08a";
-            card.classList.remove("spotlight");
             card.classList.add("winner", "settled");
             document.body.classList.add("flash");
             setTimeout(() => document.body.classList.remove("flash"), 300);
             fanfare();
-            await sleep(1800);
+            await sleep(2200);
+
+            overlay.classList.remove("show");
+            await card.animate([{ transform: big }, { transform: "scale(1.05)" }],
+                { duration: 800, easing: "ease-in-out", fill: "forwards" }).finished;
+            lift.cancel();
+            card.getAnimations().forEach(an => an.cancel());
+            card.classList.remove("lifted");
+            await sleep(500);
         }
+        overlay.classList.remove("low", "show");
 
         clearInterval(interval);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -467,6 +655,7 @@
         startBtn.disabled = false;
         nextBtn.style.display = "inline-block";
         isSpinning = false;
+        stopMusic(5);
     };
 
     // 3. Navigation Logic
@@ -502,6 +691,12 @@
         finalMapping.forEach(item => { body += `${item.room}: ${item.family}\r\n`; });
 
         window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Vacation Assignments")}&body=${encodeURIComponent(body)}`;
+    };
+
+    document.getElementById("musicBtn").onclick = function() {
+        musicOn = !musicOn;
+        this.textContent = musicOn ? "🎵 Music: On" : "🔇 Music: Off";
+        if (!musicOn) stopMusic(1); else if (isSpinning) startMusic();
     };
 
     document.getElementById("resetBtn").onclick = () => location.reload();
